@@ -1,0 +1,660 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+.scene{display:flex;justify-content:center;align-items:flex-start;padding:1.5rem 1rem;background:#f5c8d8;border-radius:16px;min-height:700px}
+.wrap{display:flex;flex-direction:column;align-items:center;gap:12px}
+.phone{width:320px;height:620px;background:#fff;border-radius:40px;border:8px solid #1a1a1a;position:relative;overflow:hidden;display:flex;flex-direction:column}
+.notch{position:absolute;top:0;left:50%;transform:translateX(-50%);width:90px;height:20px;background:#1a1a1a;border-radius:0 0 14px 14px;z-index:100}
+.pscreen{flex:1;overflow:hidden;position:relative;background:#fdf6f0}
+.s{position:absolute;top:0;left:0;width:100%;height:100%;display:flex;flex-direction:column;background:#fdf6f0;transform:translateX(100%);transition:transform .3s cubic-bezier(.4,0,.2,1);opacity:0;pointer-events:none}
+.s.active{transform:translateX(0);opacity:1;pointer-events:all}
+.s.exit{transform:translateX(-100%);opacity:0;pointer-events:none}
+.pbar{padding:26px 16px 6px;display:flex;align-items:center;gap:8px;flex-shrink:0}
+.bk{color:#c07070;font-size:20px;cursor:pointer;background:none;border:none;line-height:1;padding:2px 4px}
+.pt{flex:1;height:4px;background:#eee;border-radius:2px;overflow:hidden}
+.pf{height:100%;background:#e87090;border-radius:2px}
+.sl{font-size:11px;color:#bbb;white-space:nowrap}
+.sc{flex:1;padding:10px 18px 0;overflow-y:auto}
+.ttl{font-size:19px;font-weight:700;color:#3d2020;line-height:1.3;text-align:center;margin-bottom:5px}
+.sub{font-size:11px;color:#9a7070;text-align:center;margin-bottom:16px}
+.opt{background:#fff;border:1.5px solid #eee;border-radius:14px;padding:11px 13px;margin-bottom:8px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;transition:all .15s}
+.opt:hover{border-color:#e87090}
+.opt.sel{background:#f9dce5;border-color:#e87090}
+.otl{font-size:13px;font-weight:600;color:#3d2020}
+.osd{font-size:11px;color:#9a7070;margin-top:2px}
+.rd{width:20px;height:20px;border-radius:50%;border:2px solid #ddd;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.opt.sel .rd{border-color:#e87090;background:#e87090}
+.rdd{width:8px;height:8px;border-radius:50%;background:#fff}
+.btn{margin:8px 18px 14px;background:#e87090;color:#fff;border:none;border-radius:16px;padding:13px;font-size:13px;font-weight:600;cursor:pointer;width:calc(100% - 36px);transition:all .15s;flex-shrink:0}
+.btn:hover{background:#d05870}
+.btn.ghost{background:#fff;color:#e87090;border:1.5px solid #e87090}
+.navbar{height:52px;background:#fff;border-top:.5px solid #eee;display:flex;align-items:center;justify-content:space-around;padding:0 8px;flex-shrink:0}
+.ni{display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer;padding:4px}
+.ni .ico{font-size:17px;color:#bbb}
+.ni .ico.on{color:#e87090}
+.ni .lbl{font-size:9px;color:#bbb}
+.ni .lbl.on{color:#e87090}
+.fab{width:36px;height:36px;background:#e87090;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:22px;cursor:pointer}
+.card{background:#fff;border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.sectlbl{font-size:12px;font-weight:600;color:#3d2020;margin:10px 0 6px}
+.pill{display:inline-block;border:1.5px solid #f0c0c0;border-radius:20px;padding:3px 11px;font-size:11px;color:#c07070;margin:3px 4px 3px 0}
+.pill.green{border-color:#b0d8b0;color:#4a8a4a}
+.pill.blue{border-color:#b0c8e8;color:#3a6898}
+.habrow{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:.5px solid #f5eaea}
+.habrow:last-child{border-bottom:none}
+.habico{width:30px;height:30px;border-radius:50%;background:#f9dce5;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+.habtxt{flex:1}
+.habn{font-size:12px;font-weight:600;color:#3d2020}
+.habs{font-size:10px;color:#9a7070}
+.chk{width:22px;height:22px;border-radius:50%;border:2px solid #e87090;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:all .15s}
+.chk.done{background:#e87090}
+.rcpcard{background:#fff;border-radius:14px;overflow:hidden;margin-bottom:10px;border:.5px solid #f0e0e0}
+.rcpimg{height:80px;background:#f9dce5;display:flex;align-items:center;justify-content:center;font-size:36px}
+.rcpbody{padding:10px 12px}
+.rcpn{font-size:13px;font-weight:600;color:#3d2020}
+.rcpm{font-size:10px;color:#9a7070;margin-top:2px}
+.rcptags{display:flex;gap:4px;margin-top:6px;flex-wrap:wrap}
+.tag{background:#f9dce5;color:#c04060;font-size:9px;border-radius:6px;padding:2px 7px}
+.cyclerow{display:flex;gap:4px;margin-bottom:6px}
+.cday{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;cursor:pointer;transition:all .15s}
+.cday.period{background:#e87090;color:#fff}
+.cday.fertile{background:#a8d8b8;color:#2a6a4a}
+.cday.today{background:#f9dce5;color:#c04060;border:2px solid #e87090}
+.cday.normal{background:#f5f0f0;color:#9a7070}
+.cday.ovul{background:#ffd0a0;color:#8a5000}
+.segbar{display:flex;height:8px;border-radius:4px;overflow:hidden;margin:8px 0}
+.seg{height:100%;transition:width .3s}
+.insightcard{background:#fff;border-radius:14px;padding:12px 14px;margin-bottom:8px;display:flex;gap:10px;align-items:flex-start}
+.insico{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.insico.pink{background:#f9dce5}
+.insico.green{background:#e0f5e0}
+.insico.blue{background:#e0eef8}
+.intxt{font-size:11px;color:#5a4040;line-height:1.5}
+.intitle{font-size:12px;font-weight:600;color:#3d2020;margin-bottom:2px}
+.ringg{display:block;margin:0 auto}
+.weekstrip{display:flex;justify-content:space-between;padding:20px 18px 8px}
+.wday{text-align:center}
+.wdl{font-size:9px;color:#9a7070}
+.wdn{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:#9a7070;margin:2px auto}
+.wdn.today{background:#e87090;color:#fff}
+.subcard{background:#fdf6f0;border:1.5px solid #f0c8d0;border-radius:16px;padding:16px;margin:8px 18px}
+.price{font-size:28px;font-weight:700;color:#3d2020}
+.period-ph{font-size:13px;color:#9a7070}
+.featrow{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:.5px solid #f5eaea}
+.featrow:last-child{border-bottom:none}
+.navdots{display:flex;gap:5px;justify-content:center;flex-wrap:wrap;padding:6px 0}
+.nd{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.4);cursor:pointer;transition:all .2s}
+.nd.on{background:#fff;width:18px;border-radius:4px}
+.logrow{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:.5px solid #f5eaea}
+.logrow:last-child{border-bottom:none}
+.logi{width:34px;height:34px;border-radius:10px;background:#f9dce5;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.logtxt{flex:1}
+.logn{font-size:12px;font-weight:600;color:#3d2020}
+.logs{font-size:10px;color:#9a7070}
+.logtime{font-size:10px;color:#bbb}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:5px;background:#eee;border-radius:3px;outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:#e87090;cursor:pointer}
+</style>
+
+<h2 class="sr-only">PCOS Polly full app mockup with all features including meal plans, cycle tracking, habit logging, insights, and subscription</h2>
+
+<div class="scene">
+<div class="wrap">
+<div class="phone">
+  <div class="notch"></div>
+  <div class="pscreen" id="ps">
+
+    <!-- S0: Home -->
+    <div class="s active" id="s0">
+      <div style="background:#e8f5ee;padding:26px 18px 10px;flex-shrink:0">
+        <div class="weekstrip" style="padding:0 0 10px">
+          <div class="wday"><div class="wdl">S</div><div class="wdn">28</div></div>
+          <div class="wday"><div class="wdl">M</div><div class="wdn">29</div></div>
+          <div class="wday"><div class="wdl">T</div><div class="wdn today">30</div></div>
+          <div class="wday"><div class="wdl">W</div><div class="wdn">1</div></div>
+          <div class="wday"><div class="wdl">T</div><div class="wdn">2</div></div>
+          <div class="wday"><div class="wdl">F</div><div class="wdn">3</div></div>
+          <div class="wday"><div class="wdl">S</div><div class="wdn">4</div></div>
+        </div>
+        <div style="text-align:center">
+          <div style="font-size:52px">🌸</div>
+          <div style="display:inline-block;background:rgba(255,255,255,.7);border-radius:20px;padding:3px 14px;font-size:11px;color:#5a3a3a;margin-top:2px">Level: Twin Leaves</div>
+        </div>
+      </div>
+      <div style="flex:1;overflow-y:auto;padding:10px 18px 0">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+            <span style="font-size:13px;font-weight:600;color:#3d2020">Today's Summary</span>
+            <span style="font-size:10px;color:#bbb">Tue, Sep 30</span>
+          </div>
+          <div style="display:flex;gap:6px">
+            <div style="flex:1;text-align:center">
+              <svg class="ringg" width="52" height="52" viewBox="0 0 52 52"><circle cx="26" cy="26" r="20" fill="none" stroke="#f0e0e0" stroke-width="5"/><circle cx="26" cy="26" r="20" fill="none" stroke="#e87090" stroke-width="5" stroke-dasharray="30 96" stroke-dashoffset="25" stroke-linecap="round"/><text x="26" y="30" text-anchor="middle" font-size="11" font-weight="700" fill="#3d2020">700</text></svg>
+              <div style="font-size:9px;color:#9a7070">Calories</div><div style="font-size:9px;color:#bbb">of 1490</div>
+            </div>
+            <div style="flex:1;text-align:center">
+              <svg class="ringg" width="52" height="52" viewBox="0 0 52 52"><circle cx="26" cy="26" r="20" fill="none" stroke="#f0e0e0" stroke-width="5"/><circle cx="26" cy="26" r="20" fill="none" stroke="#e87090" stroke-width="5" stroke-dasharray="40 86" stroke-dashoffset="25" stroke-linecap="round"/><text x="26" y="30" text-anchor="middle" font-size="11" font-weight="700" fill="#3d2020">37</text></svg>
+              <div style="font-size:9px;color:#9a7070">Protein</div><div style="font-size:9px;color:#bbb">of 91g</div>
+            </div>
+            <div style="flex:1;text-align:center">
+              <svg class="ringg" width="52" height="52" viewBox="0 0 52 52"><circle cx="26" cy="26" r="20" fill="none" stroke="#f0e0e0" stroke-width="5"/><circle cx="26" cy="26" r="20" fill="none" stroke="#a8d8b8" stroke-width="5" stroke-dasharray="12 114" stroke-dashoffset="25" stroke-linecap="round"/><text x="26" y="30" text-anchor="middle" font-size="11" font-weight="700" fill="#3d2020">3</text></svg>
+              <div style="font-size:9px;color:#9a7070">Fiber</div><div style="font-size:9px;color:#bbb">of 25g</div>
+            </div>
+            <div style="flex:1;text-align:center">
+              <svg class="ringg" width="52" height="52" viewBox="0 0 52 52"><circle cx="26" cy="26" r="20" fill="none" stroke="#f0e0e0" stroke-width="5"/><circle cx="26" cy="26" r="20" fill="none" stroke="#ffd0a0" stroke-width="5" stroke-dasharray="20 106" stroke-dashoffset="25" stroke-linecap="round"/><text x="26" y="30" text-anchor="middle" font-size="11" font-weight="700" fill="#3d2020">5</text></svg>
+              <div style="font-size:9px;color:#9a7070">Sleep</div><div style="font-size:9px;color:#bbb">of 8h</div>
+            </div>
+          </div>
+          <div style="background:#e87090;height:3px;border-radius:2px;margin:10px 0 4px;width:36%"></div>
+          <div style="font-size:11px;color:#9a7070;text-align:center">4 / 11 habits logged</div>
+        </div>
+        <div style="display:flex;gap:10px;margin-bottom:10px">
+          <div class="card" style="flex:1;text-align:center;cursor:pointer;margin-bottom:0" onclick="go(3)">
+            <div style="font-size:22px;margin-bottom:4px">🍽</div>
+            <div style="font-size:11px;font-weight:600;color:#3d2020">Log Meal</div>
+          </div>
+          <div class="card" style="flex:1;text-align:center;cursor:pointer;margin-bottom:0" onclick="go(4)">
+            <div style="font-size:22px;margin-bottom:4px">✅</div>
+            <div style="font-size:11px;font-weight:600;color:#3d2020">Habits</div>
+          </div>
+          <div class="card" style="flex:1;text-align:center;cursor:pointer;margin-bottom:0" onclick="go(5)">
+            <div style="font-size:22px;margin-bottom:4px">🩸</div>
+            <div style="font-size:11px;font-weight:600;color:#3d2020">Cycle</div>
+          </div>
+          <div class="card" style="flex:1;text-align:center;cursor:pointer;margin-bottom:0" onclick="go(6)">
+            <div style="font-size:22px;margin-bottom:4px">💡</div>
+            <div style="font-size:11px;font-weight:600;color:#3d2020">Insights</div>
+          </div>
+        </div>
+        <div class="card" style="cursor:pointer" onclick="go(8)">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+            <span style="font-size:12px;font-weight:600;color:#3d2020">Today's Symptoms</span>
+            <span style="font-size:11px;color:#e87090">+ Log</span>
+          </div>
+          <div><span class="pill">Mood swings</span><span class="pill">Fatigue</span><span class="pill green">No bloating ✓</span></div>
+        </div>
+      </div>
+      <div class="navbar">
+        <div class="ni"><div class="ico on">🏠</div><div class="lbl on">Home</div></div>
+        <div class="ni" onclick="go(2)"><div class="ico">📅</div><div class="lbl">Timeline</div></div>
+        <div class="fab" onclick="go(9)">+</div>
+        <div class="ni" onclick="go(7)"><div class="ico">💬</div><div class="lbl">Chat</div></div>
+        <div class="ni" onclick="go(10)"><div class="ico">⚙️</div><div class="lbl">Settings</div></div>
+      </div>
+    </div>
+
+    <!-- S1: Meal Plan / Recipes -->
+    <div class="s" id="s1">
+      <div style="padding:26px 18px 8px;flex-shrink:0;display:flex;justify-content:space-between;align-items:center">
+        <div style="font-size:17px;font-weight:700;color:#3d2020">Meal Plan</div>
+        <div style="font-size:11px;color:#e87090;cursor:pointer">+ Custom</div>
+      </div>
+      <div style="padding:0 18px 6px;flex-shrink:0">
+        <div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:4px">
+          <div style="background:#e87090;color:#fff;border-radius:20px;padding:4px 14px;font-size:11px;white-space:nowrap;cursor:pointer">All</div>
+          <div style="background:#f9dce5;color:#c04060;border-radius:20px;padding:4px 14px;font-size:11px;white-space:nowrap;cursor:pointer">Breakfast</div>
+          <div style="background:#f9dce5;color:#c04060;border-radius:20px;padding:4px 14px;font-size:11px;white-space:nowrap;cursor:pointer">Lunch</div>
+          <div style="background:#f9dce5;color:#c04060;border-radius:20px;padding:4px 14px;font-size:11px;white-space:nowrap;cursor:pointer">Dinner</div>
+          <div style="background:#f9dce5;color:#c04060;border-radius:20px;padding:4px 14px;font-size:11px;white-space:nowrap;cursor:pointer">Snacks</div>
+        </div>
+      </div>
+      <div style="flex:1;overflow-y:auto;padding:0 18px">
+        <div class="rcpcard">
+          <div class="rcpimg">🥣</div>
+          <div class="rcpbody">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start">
+              <div class="rcpn">Greek Yogurt Protein Bowl</div>
+              <div style="font-size:11px;color:#9a7070">320 cal</div>
+            </div>
+            <div class="rcpm">30g protein · 12g carbs · 8g fat · 15 min</div>
+            <div class="rcptags"><span class="tag">High Protein</span><span class="tag">Low GI</span><span class="tag">Anti-inflammatory</span></div>
+          </div>
+        </div>
+        <div class="rcpcard">
+          <div class="rcpimg">🥗</div>
+          <div class="rcpbody">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start">
+              <div class="rcpn">Salmon & Quinoa Power Bowl</div>
+              <div style="font-size:11px;color:#9a7070">480 cal</div>
+            </div>
+            <div class="rcpm">35g protein · 40g carbs · 18g fat · 25 min</div>
+            <div class="rcptags"><span class="tag">Omega-3</span><span class="tag">PCOS Friendly</span></div>
+          </div>
+        </div>
+        <div class="rcpcard">
+          <div class="rcpimg">🍳</div>
+          <div class="rcpbody">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start">
+              <div class="rcpn">Veggie Egg Scramble</div>
+              <div style="font-size:11px;color:#9a7070">290 cal</div>
+            </div>
+            <div class="rcpm">22g protein · 10g carbs · 14g fat · 10 min</div>
+            <div class="rcptags"><span class="tag">Low Carb</span><span class="tag">Hormone Support</span></div>
+          </div>
+        </div>
+        <div class="rcpcard">
+          <div class="rcpimg">🫐</div>
+          <div class="rcpbody">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start">
+              <div class="rcpn">Anti-Inflammatory Smoothie</div>
+              <div style="font-size:11px;color:#9a7070">210 cal</div>
+            </div>
+            <div class="rcpm">18g protein · 24g carbs · 5g fat · 5 min</div>
+            <div class="rcptags"><span class="tag">Insulin Friendly</span><span class="tag">Quick</span></div>
+          </div>
+        </div>
+        <div class="rcpcard">
+          <div class="rcpimg">🍲</div>
+          <div class="rcpbody">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start">
+              <div class="rcpn">Lentil & Spinach Soup</div>
+              <div style="font-size:11px;color:#9a7070">350 cal</div>
+            </div>
+            <div class="rcpm">20g protein · 45g carbs · 7g fat · 30 min</div>
+            <div class="rcptags"><span class="tag">High Fiber</span><span class="tag">Plant-based</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="navbar">
+        <div class="ni" onclick="go(0)"><div class="ico">🏠</div><div class="lbl">Home</div></div>
+        <div class="ni"><div class="ico on">🍽</div><div class="lbl on">Meals</div></div>
+        <div class="fab" onclick="go(9)">+</div>
+        <div class="ni" onclick="go(7)"><div class="ico">💬</div><div class="lbl">Chat</div></div>
+        <div class="ni" onclick="go(10)"><div class="ico">⚙️</div><div class="lbl">Settings</div></div>
+      </div>
+    </div>
+
+    <!-- S2: Timeline -->
+    <div class="s" id="s2">
+      <div style="padding:26px 18px 10px;flex-shrink:0">
+        <div style="font-size:17px;font-weight:700;color:#3d2020;margin-bottom:10px">Timeline</div>
+        <div class="card" style="margin-bottom:8px">
+          <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600;color:#3d2020;margin-bottom:10px"><span>‹</span><span>September 2025</span><span>›</span></div>
+          <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center;font-size:10px">
+            <div style="color:#bbb">S</div><div style="color:#bbb">M</div><div style="color:#bbb">T</div><div style="color:#bbb">W</div><div style="color:#bbb">T</div><div style="color:#bbb">F</div><div style="color:#bbb">S</div>
+            <div></div><div>1</div><div>2</div><div>3</div><div>4</div><div>5</div><div>6</div>
+            <div>7</div><div style="position:relative;color:#3d2020">8<div style="width:4px;height:4px;background:#e87090;border-radius:50%;margin:1px auto 0"></div></div>
+            <div style="position:relative;color:#3d2020">9<div style="width:4px;height:4px;background:#e87090;border-radius:50%;margin:1px auto 0"></div></div>
+            <div style="background:#e87090;color:#fff;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;margin:0 auto;font-weight:700">10</div>
+            <div>11</div><div>12</div><div>13</div>
+          </div>
+        </div>
+      </div>
+      <div style="flex:1;overflow-y:auto;padding:0 18px">
+        <div class="card">
+          <div style="font-size:12px;font-weight:600;color:#3d2020;margin-bottom:8px">Wed, Sep 10</div>
+          <div class="sectlbl" style="margin-top:0">Meals</div>
+          <div style="display:flex;gap:10px;margin-bottom:10px">
+            <div style="text-align:center"><div style="font-size:22px">🍗</div><div style="font-size:9px;color:#bbb">3:37 PM</div></div>
+            <div style="text-align:center"><div style="font-size:22px">🥗</div><div style="font-size:9px;color:#bbb">6:00 PM</div></div>
+          </div>
+          <div class="sectlbl">Habits</div>
+          <div style="display:flex;gap:6px;margin-bottom:10px">
+            <div style="width:32px;height:32px;border-radius:50%;border:2px solid #f9dce5;display:flex;align-items:center;justify-content:center;font-size:14px">💊</div>
+            <div style="width:32px;height:32px;border-radius:50%;border:2px solid #f9dce5;display:flex;align-items:center;justify-content:center;font-size:14px">☀️</div>
+            <div style="width:32px;height:32px;border-radius:50%;border:2px solid #f9dce5;display:flex;align-items:center;justify-content:center;font-size:14px">😴</div>
+            <div style="width:32px;height:32px;border-radius:50%;border:2px solid #f9dce5;display:flex;align-items:center;justify-content:center;font-size:14px">🏋</div>
+          </div>
+          <div class="sectlbl">Symptoms</div>
+          <div><span class="pill">Chronic fatigue</span><span class="pill">Hirsutism</span></div>
+        </div>
+      </div>
+      <div class="navbar">
+        <div class="ni" onclick="go(0)"><div class="ico">🏠</div><div class="lbl">Home</div></div>
+        <div class="ni"><div class="ico on">📅</div><div class="lbl on">Timeline</div></div>
+        <div class="fab" onclick="go(9)">+</div>
+        <div class="ni" onclick="go(7)"><div class="ico">💬</div><div class="lbl">Chat</div></div>
+        <div class="ni" onclick="go(10)"><div class="ico">⚙️</div><div class="lbl">Settings</div></div>
+      </div>
+    </div>
+
+    <!-- S3: Log Meal -->
+    <div class="s" id="s3">
+      <div style="padding:26px 18px 8px;flex-shrink:0;display:flex;justify-content:space-between;align-items:center">
+        <button class="bk" onclick="go(0)">‹</button>
+        <div style="font-size:15px;font-weight:600;color:#3d2020">Log Meal</div>
+        <div style="font-size:11px;color:#e87090">Done</div>
+      </div>
+      <div style="flex:1;overflow-y:auto;padding:0 18px">
+        <div style="background:#2a2a2a;border-radius:14px;height:150px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px;margin-bottom:12px">
+          <div style="width:80px;height:60px;border:2px solid rgba(255,255,255,.6);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:28px">📷</div>
+          <div style="color:rgba(255,255,255,.7);font-size:11px">Scan your food</div>
+        </div>
+        <div style="display:flex;gap:8px;margin-bottom:12px">
+          <div class="card" style="flex:1;text-align:center;cursor:pointer;margin-bottom:0;padding:10px 8px"><div style="font-size:18px">📷</div><div style="font-size:10px;font-weight:600;color:#3d2020;margin-top:3px">Camera</div></div>
+          <div class="card" style="flex:1;text-align:center;cursor:pointer;margin-bottom:0;padding:10px 8px"><div style="font-size:18px">🔍</div><div style="font-size:10px;font-weight:600;color:#3d2020;margin-top:3px">Search</div></div>
+          <div class="card" style="flex:1;text-align:center;cursor:pointer;margin-bottom:0;padding:10px 8px"><div style="font-size:18px">📝</div><div style="font-size:10px;font-weight:600;color:#3d2020;margin-top:3px">Describe</div></div>
+          <div class="card" style="flex:1;text-align:center;cursor:pointer;margin-bottom:0;padding:10px 8px" onclick="go(1)"><div style="font-size:18px">🍽</div><div style="font-size:10px;font-weight:600;color:#3d2020;margin-top:3px">Recipes</div></div>
+        </div>
+        <div class="sectlbl">Recent meals</div>
+        <div class="logrow"><div class="logi">🍗</div><div class="logtxt"><div class="logn">Grilled Chicken & Rice</div><div class="logs">380 cal · 32g protein</div></div><div class="logtime">Yesterday</div></div>
+        <div class="logrow"><div class="logi">🥑</div><div class="logtxt"><div class="logn">Avocado Toast + Eggs</div><div class="logs">310 cal · 18g protein</div></div><div class="logtime">Mon</div></div>
+        <div class="logrow"><div class="logi">🥣</div><div class="logtxt"><div class="logn">Greek Yogurt Bowl</div><div class="logs">280 cal · 25g protein</div></div><div class="logtime">Mon</div></div>
+      </div>
+    </div>
+
+    <!-- S4: Habits -->
+    <div class="s" id="s4">
+      <div style="padding:26px 18px 8px;flex-shrink:0;display:flex;justify-content:space-between;align-items:center">
+        <button class="bk" onclick="go(0)">‹</button>
+        <div style="font-size:15px;font-weight:600;color:#3d2020">Daily Habits</div>
+        <div style="font-size:11px;color:#e87090">Edit</div>
+      </div>
+      <div style="flex:1;overflow-y:auto;padding:0 18px">
+        <div style="font-size:12px;color:#9a7070;text-align:center;margin-bottom:10px">Tue, Sep 30 · 4 of 11 done</div>
+        <div style="background:#e87090;height:4px;border-radius:2px;margin-bottom:14px;width:36%"></div>
+        <div class="sectlbl" style="margin-top:0">Supplements</div>
+        <div class="card">
+          <div class="habrow" id="h1"><div class="habico">💊</div><div class="habtxt"><div class="habn">Inositol (2g)</div><div class="habs">Morning · daily</div></div><div class="chk done" onclick="toggleHab('h1')">✓</div></div>
+          <div class="habrow" id="h2"><div class="habico">🌿</div><div class="habtxt"><div class="habn">Spearmint Tea</div><div class="habs">Evening · daily</div></div><div class="chk" onclick="toggleHab('h2')"></div></div>
+          <div class="habrow" id="h3"><div class="habico">🐟</div><div class="habtxt"><div class="habn">Omega-3 (1000mg)</div><div class="habs">With food · daily</div></div><div class="chk done" onclick="toggleHab('h3')">✓</div></div>
+          <div class="habrow" id="h4"><div class="habico">☀️</div><div class="habtxt"><div class="habn">Vitamin D (2000 IU)</div><div class="habs">Morning · daily</div></div><div class="chk done" onclick="toggleHab('h4')">✓</div></div>
+        </div>
+        <div class="sectlbl">Exercise</div>
+        <div class="card">
+          <div class="habrow" id="h5"><div class="habico">🏋</div><div class="habtxt"><div class="habn">Strength Training</div><div class="habs">3x weekly · 45 min</div></div><div class="chk" onclick="toggleHab('h5')"></div></div>
+          <div class="habrow" id="h6"><div class="habico">🚶</div><div class="habtxt"><div class="habn">10k Steps</div><div class="habs">Daily</div></div><div class="chk done" onclick="toggleHab('h6')">✓</div></div>
+          <div class="habrow" id="h7"><div class="habico">🧘</div><div class="habtxt"><div class="habn">Yoga / Stretch</div><div class="habs">2x weekly · 20 min</div></div><div class="chk" onclick="toggleHab('h7')"></div></div>
+        </div>
+        <div class="sectlbl">Sleep & Wellness</div>
+        <div class="card">
+          <div class="habrow" id="h8"><div class="habico">😴</div><div class="habtxt"><div class="habn">Sleep by 10pm</div><div class="habs">Daily goal</div></div><div class="chk" onclick="toggleHab('h8')"></div></div>
+          <div class="habrow" id="h9"><div class="habico">💧</div><div class="habtxt"><div class="habn">Drink 2L Water</div><div class="habs">Daily</div></div><div class="chk" onclick="toggleHab('h9')"></div></div>
+          <div class="habrow" id="h10"><div class="habico">📓</div><div class="habtxt"><div class="habn">Stress Journal</div><div class="habs">Evening · 5 min</div></div><div class="chk" onclick="toggleHab('h10')"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- S5: Cycle Tracker -->
+    <div class="s" id="s5">
+      <div style="padding:26px 18px 8px;flex-shrink:0;display:flex;justify-content:space-between;align-items:center">
+        <button class="bk" onclick="go(0)">‹</button>
+        <div style="font-size:15px;font-weight:600;color:#3d2020">Period Cycle</div>
+        <div style="font-size:11px;color:#e87090">+ Log</div>
+      </div>
+      <div style="flex:1;overflow-y:auto;padding:0 18px">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600;color:#3d2020;margin-bottom:10px"><span>‹</span><span>September 2025</span><span>›</span></div>
+          <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center;font-size:10px;color:#bbb;margin-bottom:6px">
+            <div>S</div><div>M</div><div>T</div><div>W</div><div>T</div><div>F</div><div>S</div>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center">
+            <div></div>
+            <div class="cday period">1</div><div class="cday period">2</div><div class="cday period">3</div><div class="cday period">4</div><div class="cday period">5</div><div class="cday normal">6</div>
+            <div class="cday normal">7</div><div class="cday normal">8</div><div class="cday normal">9</div><div class="cday normal">10</div><div class="cday fertile">11</div><div class="cday fertile">12</div><div class="cday fertile">13</div>
+            <div class="cday fertile">14</div><div class="cday ovul">15</div><div class="cday fertile">16</div><div class="cday normal">17</div><div class="cday normal">18</div><div class="cday normal">19</div><div class="cday normal">20</div>
+            <div class="cday normal">21</div><div class="cday normal">22</div><div class="cday normal">23</div><div class="cday normal">24</div><div class="cday normal">25</div><div class="cday normal">26</div><div class="cday normal">27</div>
+            <div class="cday normal">28</div><div class="cday normal">29</div><div class="cday today">30</div>
+          </div>
+          <div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap">
+            <div style="display:flex;align-items:center;gap:4px"><div style="width:10px;height:10px;border-radius:50%;background:#e87090"></div><div style="font-size:9px;color:#9a7070">Period</div></div>
+            <div style="display:flex;align-items:center;gap:4px"><div style="width:10px;height:10px;border-radius:50%;background:#a8d8b8"></div><div style="font-size:9px;color:#9a7070">Fertile</div></div>
+            <div style="display:flex;align-items:center;gap:4px"><div style="width:10px;height:10px;border-radius:50%;background:#ffd0a0"></div><div style="font-size:9px;color:#9a7070">Ovulation</div></div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
+          <div class="card" style="margin-bottom:0;text-align:center">
+            <div style="font-size:20px;font-weight:700;color:#e87090">32</div>
+            <div style="font-size:10px;color:#9a7070">Avg cycle length</div>
+          </div>
+          <div class="card" style="margin-bottom:0;text-align:center">
+            <div style="font-size:20px;font-weight:700;color:#3d2020">Next in</div>
+            <div style="font-size:10px;color:#9a7070">~12 days</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="sectlbl" style="margin-top:0">Log today's symptoms</div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px">
+            <div class="pill" style="cursor:pointer">Cramps</div>
+            <div class="pill" style="cursor:pointer">Bloating</div>
+            <div class="pill" style="cursor:pointer">Spotting</div>
+            <div class="pill" style="cursor:pointer">Mood swings</div>
+            <div class="pill" style="cursor:pointer">Fatigue</div>
+            <div class="pill" style="cursor:pointer">Acne</div>
+            <div class="pill" style="cursor:pointer">Headache</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- S6: Insights -->
+    <div class="s" id="s6">
+      <div style="padding:26px 18px 8px;flex-shrink:0;display:flex;justify-content:space-between;align-items:center">
+        <button class="bk" onclick="go(0)">‹</button>
+        <div style="font-size:15px;font-weight:600;color:#3d2020">Insights</div>
+        <div style="font-size:11px;color:#e87090">This week</div>
+      </div>
+      <div style="flex:1;overflow-y:auto;padding:0 18px">
+        <div class="card" style="margin-bottom:10px">
+          <div style="font-size:12px;font-weight:600;color:#3d2020;margin-bottom:8px">Weekly Progress</div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+            <div style="text-align:center"><div style="font-size:18px;font-weight:700;color:#e87090">6/7</div><div style="font-size:9px;color:#9a7070">Habit days</div></div>
+            <div style="text-align:center"><div style="font-size:18px;font-weight:700;color:#3d2020">1420</div><div style="font-size:9px;color:#9a7070">Avg cal</div></div>
+            <div style="text-align:center"><div style="font-size:18px;font-weight:700;color:#a8d8a8">78g</div><div style="font-size:9px;color:#9a7070">Avg protein</div></div>
+            <div style="text-align:center"><div style="font-size:18px;font-weight:700;color:#ffd090">7h</div><div style="font-size:9px;color:#9a7070">Avg sleep</div></div>
+          </div>
+          <div style="font-size:11px;color:#9a7070;margin-bottom:4px">Macro split</div>
+          <div class="segbar">
+            <div class="seg" style="background:#e87090;width:35%"></div>
+            <div class="seg" style="background:#a8d8b8;width:40%"></div>
+            <div class="seg" style="background:#ffd0a0;width:25%"></div>
+          </div>
+          <div style="display:flex;gap:12px">
+            <div style="display:flex;align-items:center;gap:4px"><div style="width:8px;height:8px;border-radius:50%;background:#e87090"></div><div style="font-size:9px;color:#9a7070">Protein 35%</div></div>
+            <div style="display:flex;align-items:center;gap:4px"><div style="width:8px;height:8px;border-radius:50%;background:#a8d8b8"></div><div style="font-size:9px;color:#9a7070">Carbs 40%</div></div>
+            <div style="display:flex;align-items:center;gap:4px"><div style="width:8px;height:8px;border-radius:50%;background:#ffd0a0"></div><div style="font-size:9px;color:#9a7070">Fat 25%</div></div>
+          </div>
+        </div>
+        <div class="insightcard"><div class="insico pink">💡</div><div><div class="intitle">Protein is on track!</div><div class="intxt">You've hit your 80g+ protein goal 5 out of 7 days. High protein intake helps manage insulin resistance in PCOS.</div></div></div>
+        <div class="insightcard"><div class="insico green">🌙</div><div><div class="intitle">Sleep needs improvement</div><div class="intxt">You're averaging 6.5h this week. Poor sleep worsens cortisol and androgen levels. Aim for 7–9h.</div></div></div>
+        <div class="insightcard"><div class="insico blue">📈</div><div><div class="intitle">Supplement streak: 12 days</div><div class="intxt">Consistent inositol intake is linked to improved insulin sensitivity. Keep it up!</div></div></div>
+        <div class="insightcard"><div class="insico pink">🩸</div><div><div class="intitle">Cycle regularity improving</div><div class="intxt">Your last 3 cycles averaged 32 days — more consistent than 3 months ago (38 days avg).</div></div></div>
+      </div>
+    </div>
+
+    <!-- S7: AI Chat -->
+    <div class="s" id="s7">
+      <div style="padding:26px 18px 8px;flex-shrink:0;display:flex;justify-content:space-between;align-items:center">
+        <button class="bk" onclick="go(0)">‹</button>
+        <div style="font-size:15px;font-weight:600;color:#3d2020">PCOS Support Chat</div>
+        <div style="font-size:11px;color:#bbb">AI</div>
+      </div>
+      <div style="flex:1;overflow-y:auto;padding:10px 18px">
+        <div style="background:#f9dce5;border-radius:14px 14px 14px 4px;padding:10px 12px;margin-bottom:8px;max-width:85%">
+          <div style="font-size:11px;color:#c04060;font-weight:600;margin-bottom:3px">Polly 🌸</div>
+          <div style="font-size:12px;color:#5a3040;line-height:1.5">Hi Christian! I noticed you've been consistent with your supplements this week. Have any questions about your PCOS journey?</div>
+        </div>
+        <div style="background:#fff;border-radius:14px 14px 4px 14px;padding:10px 12px;margin-bottom:8px;max-width:85%;margin-left:auto;border:.5px solid #f0e0e0">
+          <div style="font-size:12px;color:#3d2020;line-height:1.5">What foods should I avoid for PCOS?</div>
+        </div>
+        <div style="background:#f9dce5;border-radius:14px 14px 14px 4px;padding:10px 12px;margin-bottom:8px;max-width:90%">
+          <div style="font-size:11px;color:#c04060;font-weight:600;margin-bottom:3px">Polly 🌸</div>
+          <div style="font-size:12px;color:#5a3040;line-height:1.5">For PCOS, try to limit: refined carbs (white bread, pasta), sugary drinks, processed foods, and dairy if you're insulin resistant. Focus on whole grains, lean proteins, and anti-inflammatory foods like berries and leafy greens!</div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px">
+          <div style="background:#fff;border:1.5px solid #f0c0c0;border-radius:20px;padding:5px 12px;font-size:11px;color:#c04060;cursor:pointer" onclick="sendPrompt('What are the best PCOS-friendly recipes for someone who wants to lose weight?')">Meal ideas ↗</div>
+          <div style="background:#fff;border:1.5px solid #f0c0c0;border-radius:20px;padding:5px 12px;font-size:11px;color:#c04060;cursor:pointer" onclick="sendPrompt('What supplements help with PCOS and hormone balance?')">Supplements ↗</div>
+          <div style="background:#fff;border:1.5px solid #f0c0c0;border-radius:20px;padding:5px 12px;font-size:11px;color:#c04060;cursor:pointer" onclick="sendPrompt('How does exercise help PCOS?')">Exercise tips ↗</div>
+        </div>
+      </div>
+      <div style="padding:8px 18px 14px;flex-shrink:0">
+        <div style="background:#fff;border:1.5px solid #f0e0e0;border-radius:24px;padding:8px 14px;display:flex;align-items:center;gap:8px">
+          <input style="flex:1;border:none;outline:none;font-size:12px;color:#3d2020;background:transparent" placeholder="Ask Polly anything about PCOS...">
+          <div style="width:28px;height:28px;background:#e87090;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;cursor:pointer">↑</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- S8: Symptom Log -->
+    <div class="s" id="s8">
+      <div style="padding:26px 18px 8px;flex-shrink:0;display:flex;justify-content:space-between;align-items:center">
+        <button class="bk" onclick="go(0)">‹</button>
+        <div style="font-size:15px;font-weight:600;color:#3d2020">Log Symptoms</div>
+        <div style="font-size:11px;color:#e87090">Save</div>
+      </div>
+      <div style="flex:1;overflow-y:auto;padding:0 18px">
+        <div class="sectlbl" style="margin-top:4px">How are you feeling today?</div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:14px">
+          <div style="text-align:center;cursor:pointer"><div style="font-size:26px">😊</div><div style="font-size:9px;color:#9a7070">Great</div></div>
+          <div style="text-align:center;cursor:pointer"><div style="font-size:26px">🙂</div><div style="font-size:9px;color:#9a7070">Good</div></div>
+          <div style="text-align:center;cursor:pointer;background:#f9dce5;border-radius:12px;padding:4px 8px"><div style="font-size:26px">😐</div><div style="font-size:9px;color:#c04060">Okay</div></div>
+          <div style="text-align:center;cursor:pointer"><div style="font-size:26px">😔</div><div style="font-size:9px;color:#9a7070">Low</div></div>
+          <div style="text-align:center;cursor:pointer"><div style="font-size:26px">😞</div><div style="font-size:9px;color:#9a7070">Bad</div></div>
+        </div>
+        <div class="sectlbl">Energy level</div>
+        <input type="range" min="1" max="10" value="5" style="margin-bottom:4px">
+        <div style="display:flex;justify-content:space-between;font-size:10px;color:#bbb;margin-bottom:14px"><span>Exhausted</span><span>Energized</span></div>
+        <div class="sectlbl">Symptoms (select all that apply)</div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px" id="symptomPills">
+          <div class="pill" onclick="togglePill(this)" style="cursor:pointer">Fatigue</div>
+          <div class="pill" onclick="togglePill(this)" style="cursor:pointer;background:#f9dce5;border-color:#e87090;color:#c04060">Mood swings</div>
+          <div class="pill" onclick="togglePill(this)" style="cursor:pointer">Bloating</div>
+          <div class="pill" onclick="togglePill(this)" style="cursor:pointer">Cramps</div>
+          <div class="pill" onclick="togglePill(this)" style="cursor:pointer">Acne</div>
+          <div class="pill" onclick="togglePill(this)" style="cursor:pointer">Brain fog</div>
+          <div class="pill" onclick="togglePill(this)" style="cursor:pointer">Hair loss</div>
+          <div class="pill" onclick="togglePill(this)" style="cursor:pointer">Hirsutism</div>
+          <div class="pill" onclick="togglePill(this)" style="cursor:pointer">Insomnia</div>
+          <div class="pill" onclick="togglePill(this)" style="cursor:pointer">Headache</div>
+          <div class="pill" onclick="togglePill(this)" style="cursor:pointer">Nausea</div>
+          <div class="pill" onclick="togglePill(this)" style="cursor:pointer">Anxiety</div>
+        </div>
+        <div class="sectlbl">Notes (optional)</div>
+        <textarea style="width:100%;background:#fff;border:1.5px solid #eee;border-radius:12px;padding:10px;font-size:12px;color:#3d2020;resize:none;outline:none;height:70px" placeholder="How has your day been? Any changes?"></textarea>
+      </div>
+      <button class="btn" onclick="go(0)">Save symptoms</button>
+    </div>
+
+    <!-- S9: Quick Log -->
+    <div class="s" id="s9">
+      <div style="padding:26px 18px 8px;flex-shrink:0;display:flex;justify-content:space-between;align-items:center">
+        <button class="bk" onclick="go(0)">‹</button>
+        <div style="font-size:15px;font-weight:600;color:#3d2020">Quick Log</div>
+        <div></div>
+      </div>
+      <div style="flex:1;overflow-y:auto;padding:0 18px">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <div class="card" style="text-align:center;cursor:pointer;margin-bottom:0" onclick="go(3)"><div style="font-size:28px;margin-bottom:6px">🍽</div><div style="font-size:12px;font-weight:600;color:#3d2020">Log Meal</div><div style="font-size:10px;color:#9a7070;margin-top:2px">Track food & nutrition</div></div>
+          <div class="card" style="text-align:center;cursor:pointer;margin-bottom:0" onclick="go(4)"><div style="font-size:28px;margin-bottom:6px">✅</div><div style="font-size:12px;font-weight:600;color:#3d2020">Log Habits</div><div style="font-size:10px;color:#9a7070;margin-top:2px">Supplements, sleep, exercise</div></div>
+          <div class="card" style="text-align:center;cursor:pointer;margin-bottom:0" onclick="go(8)"><div style="font-size:28px;margin-bottom:6px">🤒</div><div style="font-size:12px;font-weight:600;color:#3d2020">Log Symptoms</div><div style="font-size:10px;color:#9a7070;margin-top:2px">Mood, energy, pain</div></div>
+          <div class="card" style="text-align:center;cursor:pointer;margin-bottom:0" onclick="go(5)"><div style="font-size:28px;margin-bottom:6px">🩸</div><div style="font-size:12px;font-weight:600;color:#3d2020">Log Period</div><div style="font-size:10px;color:#9a7070;margin-top:2px">Cycle & flow tracking</div></div>
+          <div class="card" style="text-align:center;cursor:pointer;margin-bottom:0"><div style="font-size:28px;margin-bottom:6px">⚖️</div><div style="font-size:12px;font-weight:600;color:#3d2020">Log Weight</div><div style="font-size:10px;color:#9a7070;margin-top:2px">Track your progress</div></div>
+          <div class="card" style="text-align:center;cursor:pointer;margin-bottom:0"><div style="font-size:28px;margin-bottom:6px">😴</div><div style="font-size:12px;font-weight:600;color:#3d2020">Log Sleep</div><div style="font-size:10px;color:#9a7070;margin-top:2px">Hours & quality</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- S10: Settings / Subscription -->
+    <div class="s" id="s10">
+      <div style="padding:26px 18px 8px;flex-shrink:0">
+        <div style="font-size:17px;font-weight:700;color:#3d2020">Settings</div>
+      </div>
+      <div style="flex:1;overflow-y:auto;padding:0 18px">
+        <div style="background:#f9dce5;border-radius:14px;padding:14px;margin-bottom:12px;border:1.5px solid #f0b0c0">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+            <span style="font-size:13px;font-weight:600;color:#3d2020">🌸 PCOS Polly Premium</span>
+            <span style="background:#e87090;color:#fff;font-size:9px;border-radius:20px;padding:2px 10px">ACTIVE</span>
+          </div>
+          <div style="font-size:11px;color:#9a7070">Full access to all features</div>
+        </div>
+        <div class="card">
+          <div class="featrow"><div style="font-size:18px;margin-right:8px">👤</div><div style="flex:1;font-size:12px;color:#3d2020">Profile & Health Goals</div><div style="color:#bbb;font-size:16px">›</div></div>
+          <div class="featrow"><div style="font-size:18px;margin-right:8px">🔔</div><div style="flex:1;font-size:12px;color:#3d2020">Reminders & Notifications</div><div style="color:#bbb;font-size:16px">›</div></div>
+          <div class="featrow"><div style="font-size:18px;margin-right:8px">🎯</div><div style="flex:1;font-size:12px;color:#3d2020">Edit My Habits</div><div style="color:#bbb;font-size:16px">›</div></div>
+          <div class="featrow"><div style="font-size:18px;margin-right:8px">📊</div><div style="flex:1;font-size:12px;color:#3d2020">Progress & Reports</div><div style="color:#bbb;font-size:16px">›</div></div>
+          <div class="featrow"><div style="font-size:18px;margin-right:8px">🍽</div><div style="flex:1;font-size:12px;color:#3d2020">Dietary Preferences</div><div style="color:#bbb;font-size:16px">›</div></div>
+        </div>
+        <div class="card">
+          <div class="featrow"><div style="font-size:18px;margin-right:8px">💳</div><div style="flex:1;font-size:12px;color:#3d2020">Manage Subscription</div><div style="color:#bbb;font-size:16px">›</div></div>
+          <div class="featrow"><div style="font-size:18px;margin-right:8px">🔒</div><div style="flex:1;font-size:12px;color:#3d2020">Privacy & Data</div><div style="color:#bbb;font-size:16px">›</div></div>
+          <div class="featrow" style="border-bottom:none" onclick="go(11)"><div style="font-size:18px;margin-right:8px">⭐</div><div style="flex:1;font-size:12px;color:#3d2020">Rate PCOS Polly</div><div style="color:#bbb;font-size:16px">›</div></div>
+        </div>
+        <div style="font-size:10px;color:#bbb;text-align:center;padding:10px;line-height:1.6">PCOS Polly is for informational and lifestyle purposes only. Not a substitute for professional medical advice. Always consult a qualified healthcare provider.</div>
+      </div>
+      <div class="navbar">
+        <div class="ni" onclick="go(0)"><div class="ico">🏠</div><div class="lbl">Home</div></div>
+        <div class="ni" onclick="go(2)"><div class="ico">📅</div><div class="lbl">Timeline</div></div>
+        <div class="fab" onclick="go(9)">+</div>
+        <div class="ni" onclick="go(7)"><div class="ico">💬</div><div class="lbl">Chat</div></div>
+        <div class="ni"><div class="ico on">⚙️</div><div class="lbl on">Settings</div></div>
+      </div>
+    </div>
+
+    <!-- S11: Paywall -->
+    <div class="s" id="s11">
+      <div style="padding:26px 18px 8px;flex-shrink:0">
+        <button class="bk" onclick="go(10)">‹</button>
+      </div>
+      <div style="flex:1;overflow-y:auto;padding:0 18px">
+        <div style="text-align:center;margin-bottom:16px">
+          <div style="font-size:40px;margin-bottom:6px">🌸</div>
+          <div style="font-size:18px;font-weight:700;color:#3d2020;margin-bottom:4px">Unlock Full Access</div>
+          <div style="font-size:12px;color:#9a7070">Everything you need for your PCOS journey</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px">
+          <div class="featrow card" style="margin-bottom:0"><div style="font-size:18px;margin-right:10px">🍽</div><div style="font-size:12px;color:#3d2020">Hundreds of PCOS-friendly recipes</div></div>
+          <div class="featrow card" style="margin-bottom:0"><div style="font-size:18px;margin-right:10px">✅</div><div style="font-size:12px;color:#3d2020">Unlimited habit & symptom tracking</div></div>
+          <div class="featrow card" style="margin-bottom:0"><div style="font-size:18px;margin-right:10px">🩸</div><div style="font-size:12px;color:#3d2020">Period & cycle tracker with predictions</div></div>
+          <div class="featrow card" style="margin-bottom:0"><div style="font-size:18px;margin-right:10px">💡</div><div style="font-size:12px;color:#3d2020">Personalized PCOS insights</div></div>
+          <div class="featrow card" style="margin-bottom:0"><div style="font-size:18px;margin-right:10px">💬</div><div style="font-size:12px;color:#3d2020">AI-powered PCOS support chat</div></div>
+          <div class="featrow card" style="margin-bottom:0"><div style="font-size:18px;margin-right:10px">🔔</div><div style="font-size:12px;color:#3d2020">Custom reminders for habits & meds</div></div>
+        </div>
+        <div class="subcard">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+            <div><div style="font-size:13px;font-weight:600;color:#3d2020">Yearly</div><div style="font-size:10px;color:#9a7070">Save 60%</div></div>
+            <div><div class="price">$39.99</div><div class="period-ph">/year</div></div>
+          </div>
+          <div style="background:#e87090;height:1px;margin:8px 0"></div>
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div><div style="font-size:13px;color:#3d2020">Monthly</div></div>
+            <div><div style="font-size:18px;font-weight:700;color:#9a7070">$9.99<span style="font-size:11px">/mo</span></div></div>
+          </div>
+        </div>
+        <div style="font-size:10px;color:#bbb;text-align:center;padding:6px">Cancel anytime in App Store settings</div>
+      </div>
+      <button class="btn">Start free trial</button>
+    </div>
+
+  </div>
+</div>
+
+<div class="navdots" id="ndots"></div>
+<div style="font-size:10px;color:rgba(255,255,255,.7);text-align:center">Tap a screen below to navigate</div>
+</div>
+</div>
+
+<script>
+let cur=0;
+const labels=['Home','Recipes','Timeline','Log Meal','Habits','Cycle','Insights','Chat','Symptoms','Quick Log','Settings','Paywall'];
+
+function go(n){
+  const prev=document.getElementById('s'+cur);
+  const next=document.getElementById('s'+n);
+  if(!next)return;
+  prev.className='s exit';
+  setTimeout(()=>{prev.className='s'},350);
+  next.className='s active';
+  cur=n;
+  buildDots();
+}
+
+function buildDots(){
+  const d=document.getElementById('ndots');
+  d.innerHTML=labels.map((l,i)=>`<div class="nd ${i===cur?'on':''}" onclick="go(${i})" title="${l}"></div>`).join('');
+}
+
+function toggleHab(id){
+  const row=document.getElementById(id);
+  const chk=row.querySelector('.chk');
+  if(chk.classList.contains('done')){chk.classList.remove('done');chk.textContent='';}
+  else{chk.classList.add('done');chk.textContent='✓';}
+}
+
+function togglePill(el){
+  const on=el.style.background==='rgb(249, 220, 229)';
+  if(on){el.style.background='';el.style.borderColor='#f0c0c0';el.style.color='#c07070';}
+  else{el.style.background='#f9dce5';el.style.borderColor='#e87090';el.style.color='#c04060';}
+}
+
+buildDots();
+</script>
